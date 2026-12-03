@@ -22,3 +22,5 @@ Services tests include preparation/save locking and failed replacement retention
 This Windows session cannot launch Chromium due to OS access restrictions. Real browser selection/encoding/EXIF orientation, actual multipart Supabase upload, and physical Safari/iOS remain unverified in this session. Preview/production endpoint checks are recorded in PROJECT_HANDOFF.md after deployment.
 
 No business records, storage originals, booking/payment rules, database schema or bucket policies are changed. Interface redesign follows as a separate agreed project.
+
+<!-- Temporary GitHub write verification. -->
