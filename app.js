@@ -323,20 +323,37 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function renderCatalogue() {
+        const grouped = bizSlug === 'nixphotography';
         const service = services[currentServiceIndex] || null;
-        const signature = JSON.stringify([currentServiceIndex, service, selectedService && selectedService.id]);
+        const visibleServices = grouped ? services.filter(item => (item.category_id || '__individual__') === activeCategoryId) : (service ? [service] : []);
+        if(grouped){
+            let picker=document.getElementById('nix-collection-picker');
+            if(!picker){
+                picker=document.createElement('select');picker.id='nix-collection-picker';picker.setAttribute('aria-label','Choose collection');
+                picker.style.cssText='width:100%;padding:14px 12px;margin:0 0 18px;background:transparent;border:1px solid #a99b8b;border-radius:3px;color:#332c26;font:inherit';
+                catalogueEl.querySelector('.service-carousel-navigation').before(picker);
+                picker.addEventListener('change',()=>{activeCategoryId=picker.value;renderCatalogue();});
+            }
+            const key=JSON.stringify(categories);
+            if(picker.dataset.signature!==key){picker.replaceChildren(...categories.map(c=>new Option(c.label,c.id)));picker.dataset.signature=key;}
+            picker.value=activeCategoryId||'';
+            catalogueEl.querySelector('.luxury-panel-title').textContent='Choose your collection';
+            catalogueEl.querySelector('.service-carousel-navigation').style.display='none';
+        }
+        const signature = JSON.stringify([grouped?activeCategoryId:currentServiceIndex, visibleServices, selectedService && selectedService.id]);
         const position = document.getElementById('service-position');
         if (position) position.textContent = services.length ? (currentServiceIndex + 1) + ' of ' + services.length : '0 services';
         if (previousServiceBtn) previousServiceBtn.disabled = services.length < 2;
         if (nextServiceBtn) nextServiceBtn.disabled = services.length < 2;
         const categoryLabel = document.getElementById('service-category-label');
         const category = service && categories.find(item => item.id === service.category_id);
-        if (categoryLabel) categoryLabel.textContent = category ? category.label : 'Individual service';
+        if (categoryLabel) categoryLabel.textContent = grouped ? 'Choose your session' : category ? category.label : 'Individual service';
         if (stepMenu) stepMenu.hidden = false;
         if (categoryNavigation) categoryNavigation.hidden = true;
         if (signature !== catalogueSignature) {
             serviceList.replaceChildren();
-            if (service) {
+            if (visibleServices.length) {
+              for (const service of visibleServices) {
                 const card = document.createElement('article');
                 const isSelected = Boolean(selectedService && selectedService.id === service.id);
                 card.className = 'luxury-service-item client-service-card' + (isSelected ? ' is-selected' : '');
@@ -392,6 +409,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 body.appendChild(choose);
                 card.appendChild(body);
                 serviceList.appendChild(card);
+              }
             } else {
                 const empty = document.createElement('article');
                 empty.className = 'client-service-card service-card-empty';
