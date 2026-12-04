@@ -578,3 +578,21 @@ body.catalogue-page {
 
 /* NIX booking: remove outer shell, preserve functional booking panel. */
 html[data-business="nixphotography"] body.catalogue-page .luxury-app-container{background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none}
+
+/* NIX: shared atelier environment, with a functional ivory booking sheet. */
+html[data-business="nixphotography"] body.catalogue-page{background:#665d51 url('/nix-atelier-wall.svg') center/cover fixed no-repeat;--lux-ivory:#f7f3e9;--lux-cta:#593b2b;--lux-cta-hover:#704b36;--lux-terracotta:#92735e;--lux-text-light-dim:#fff5e5;justify-content:flex-start;padding-top:clamp(24px,7vh,76px)}
+html[data-business="nixphotography"] .luxury-app-container{max-width:1120px}
+html[data-business="nixphotography"] .luxury-header{padding-bottom:32px}
+html[data-business="nixphotography"] .luxury-header-brand{font-weight:400}
+html[data-business="nixphotography"] .luxury-nav-link{color:#fff5e5;text-shadow:0 1px 5px #29231e}
+html[data-business="nixphotography"] .luxury-hero-card{border-radius:3px;box-shadow:4px 12px 28px #201a1844}
+html[data-business="nixphotography"] .luxury-hero-vignette{background:linear-gradient(180deg,transparent 40%,#211a1666 70%,#211a16c9)}
+html[data-business="nixphotography"] #luxury-hero-title{font-size:clamp(38px,5vw,64px)}
+html[data-business="nixphotography"] .luxury-panel{border-radius:3px;background:#f7f3e9;box-shadow:4px 12px 28px #201a1844;border:1px solid #fff9ef}
+html[data-business="nixphotography"] .luxury-panel-title{font-size:clamp(32px,4vw,44px);font-weight:400}
+html[data-business="nixphotography"] .luxury-service-name{font-size:26px}
+html[data-business="nixphotography"] .luxury-cta-btn{margin-top:24px}
+html[data-business="nixphotography"] .client-header-socials a{color:#fff5e5!important}
+html[data-business="nixphotography"] .client-header-socials a svg{filter:grayscale(1) brightness(0) invert(1)}
+html[data-business="nixphotography"] #business-phone-link img{filter:brightness(0) invert(1)}
+@media(max-width:768px){html[data-business="nixphotography"] body.catalogue-page{padding:12px 8px 24px;background-attachment:scroll}html[data-business="nixphotography"] .luxury-header{grid-template-columns:1fr auto;gap:12px;padding-bottom:18px}html[data-business="nixphotography"] .luxury-header-brand{grid-column:1/-1;grid-row:1;justify-self:center}html[data-business="nixphotography"] .luxury-header-nav{grid-column:1;grid-row:2}html[data-business="nixphotography"] .luxury-header-menu{grid-column:2;grid-row:2}html[data-business="nixphotography"] .luxury-hero-card{height:250px}html[data-business="nixphotography"] .luxury-panel{padding:22px 18px}}
