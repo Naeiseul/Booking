@@ -325,17 +325,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     function renderCatalogue() {
         const grouped = bizSlug === 'nixphotography';
         const service = services[currentServiceIndex] || null;
+        const bookableCategories=grouped?categories.filter(c=>! /^(additional services|beauty add[ -]?ons)$/i.test(c.label.trim())):categories;
+        if(grouped&&!bookableCategories.some(c=>c.id===activeCategoryId))activeCategoryId=bookableCategories[0]?.id||null;
         const visibleServices = grouped ? services.filter(item => (item.category_id || '__individual__') === activeCategoryId) : (service ? [service] : []);
         if(grouped){
             let picker=document.getElementById('nix-collection-picker');
             if(!picker){
                 picker=document.createElement('select');picker.id='nix-collection-picker';picker.setAttribute('aria-label','Choose collection');
-                picker.style.cssText='width:100%;min-height:52px;padding:14px 44px 14px 14px;margin:0 0 18px;appearance:none;-webkit-appearance:none;background:#fffaf1 url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23593b2b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E\") no-repeat right 12px center;border:1px solid #806b58;border-radius:4px;color:#332c26;font:inherit;font-size:16px;font-weight:600;cursor:pointer';
-                catalogueEl.querySelector('.service-carousel-navigation').before(picker);
+                const wrap=document.createElement('div');
+                wrap.style.cssText='position:relative;margin:0 0 18px;background:#eee5d7;border:1.5px solid #8a7664;border-radius:4px;overflow:hidden';
+                picker.style.cssText='position:relative;z-index:1;width:100%;min-height:58px;padding:14px 64px 14px 14px;appearance:none;-webkit-appearance:none;background:transparent;border:0;color:#332c26;font:inherit;font-size:16px;font-weight:600;cursor:pointer';
+                const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.style.cssText='position:absolute;right:0;top:0;bottom:0;width:52px;display:grid;place-items:center;background:#e0d3c2;border-left:1px solid #b5a28e;pointer-events:none';
+                arrow.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#593b2b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
+                catalogueEl.querySelector('.service-carousel-navigation').before(wrap);wrap.append(picker,arrow);
                 picker.addEventListener('change',()=>{activeCategoryId=picker.value;renderCatalogue();});
             }
-            const key=JSON.stringify(categories);
-            if(picker.dataset.signature!==key){picker.replaceChildren(...categories.map(c=>new Option(c.label,c.id)));picker.dataset.signature=key;}
+            const key=JSON.stringify(bookableCategories);
+            if(picker.dataset.signature!==key){picker.replaceChildren(...bookableCategories.map(c=>new Option(c.label,c.id)));picker.dataset.signature=key;}
             picker.value=activeCategoryId||'';
             catalogueEl.querySelector('.luxury-panel-title').textContent='Choose your collection';
             catalogueEl.querySelector('.service-carousel-navigation').style.display='none';
