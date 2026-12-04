@@ -31,20 +31,18 @@ body{background:#1d1a17;color:#f7f3ed;--ink:#29241f;--paper:#f8f5ef;--line:#ddd4
 @media(max-width:390px){.album-grid{grid-template-columns:1fr}}
 
 
-/* NIX photographic portfolio */
-body[data-business="nixphotography"]{background:#242321;color:#f7f4ee;isolation:isolate}
-body[data-business="nixphotography"]::before{content:"";position:fixed;inset:-8%;z-index:-1;background-image:linear-gradient(115deg,#24232199,#24232155),var(--ambient-photo,linear-gradient(135deg,#292827,#a49a8d));background-size:cover;background-position:center;filter:blur(32px);opacity:.85;animation:nix-drift 40s ease-in-out infinite alternate;pointer-events:none}
-@keyframes nix-drift{from{transform:scale(1.03) translate(-1%,0)}to{transform:scale(1.13) translate(2%,1%)}}
-body[data-business="nixphotography"] .gallery-page{background:transparent;border:0;box-shadow:none;max-width:1080px;padding:24px 24px 64px}
-body[data-business="nixphotography"] .gallery-brand{font:500 24px/1.2 "Cormorant Garamond",serif;letter-spacing:.025em}
-body[data-business="nixphotography"] .album-index h1,body[data-business="nixphotography"] .album-detail h1{font:500 clamp(32px,5vw,52px)/1.1 "Cormorant Garamond",serif;letter-spacing:0;text-shadow:0 2px 12px #0004}
-body[data-business="nixphotography"] .album-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;max-width:900px;margin:38px auto;align-items:start}
-body[data-business="nixphotography"] .album-card{display:flex;flex-direction:column;margin:0;padding:10px 10px 22px;border-radius:0;background:#f7f4ee;box-shadow:0 12px 28px #0004;min-width:0}
-body[data-business="nixphotography"] .album-card .album-cover{width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center;border-radius:0;background:#e9e5df}
-body[data-business="nixphotography"] .album-card h2{font:400 14px/1.4 "Plus Jakarta Sans",sans-serif;color:#383532;text-align:center;margin:16px 0 0;letter-spacing:.01em}
-body[data-business="nixphotography"] .album-card:hover{transform:translateY(-5px);box-shadow:0 18px 36px #0006}
+/* NIX approved atelier direction */
+body[data-business="nixphotography"]{background:#665d51 url('/nix-atelier-wall.svg') center/cover fixed no-repeat;color:#fff9ef}
+body[data-business="nixphotography"] .gallery-page{max-width:1080px;margin:clamp(16px,5vw,56px) auto;padding:30px clamp(14px,3.5vw,42px) 48px;background:#332e292e;border:1px solid #f5e8d34d;border-radius:16px;box-shadow:0 12px 42px #211d2020}
+body[data-business="nixphotography"] .gallery-brand{font:500 28px/1.2 "Cormorant Garamond",serif}
+body[data-business="nixphotography"] .gallery-eyebrow{color:#fff5e5;letter-spacing:.24em;display:flex;align-items:center;justify-content:center;gap:18px}
+body[data-business="nixphotography"] .gallery-eyebrow:not(:empty)::before,body[data-business="nixphotography"] .gallery-eyebrow:not(:empty)::after{content:"";width:56px;height:1px;background:#fff5e580}
+body[data-business="nixphotography"] .album-index h1,body[data-business="nixphotography"] .album-detail h1{font:500 clamp(32px,5vw,54px)/1.12 "Cormorant Garamond",serif;color:#fff9ef}
+body[data-business="nixphotography"] .album-grid{gap:clamp(14px,3vw,32px);margin:38px auto 0;align-items:stretch}
+body[data-business="nixphotography"] .album-card{margin:0;padding:12px 12px 20px;border-radius:2px;background:linear-gradient(145deg,#faf7ef,#eae4d9);box-shadow:5px 12px 20px #211b1855;display:flex;flex-direction:column;min-width:0}
+body[data-business="nixphotography"] .album-card .album-cover{width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:#eee9df;border-radius:1px}
+body[data-business="nixphotography"] .album-card h2{font:italic 500 clamp(18px,2.5vw,27px)/1.2 "Cormorant Garamond",serif;color:#332c26;text-align:center;margin:14px 0 0}
 body[data-business="nixphotography"] .album-open{display:none}
 body[data-business="nixphotography"] .photo-grid .photo-view img{object-fit:contain;height:auto;max-height:420px;border-radius:0;background:transparent}
 body[data-business="nixphotography"] .photo-grid[data-layout="polaroid"] .photo-view img{border:10px solid #f7f4ee;border-bottom-width:32px;background:#f7f4ee}
-@media(max-width:780px){body[data-business="nixphotography"] .gallery-page{padding:16px 8px 32px}body[data-business="nixphotography"] .album-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}body[data-business="nixphotography"] .album-card{padding:7px 7px 16px}}
-@media(prefers-reduced-motion:reduce){body[data-business="nixphotography"]::before{animation:none}}
+@media(max-width:780px){body[data-business="nixphotography"] .album-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}body[data-business="nixphotography"] .album-card{padding:8px 8px 16px}}
