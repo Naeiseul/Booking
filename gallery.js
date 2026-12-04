@@ -45,18 +45,43 @@ document.addEventListener('DOMContentLoaded', async () => {
       card.addEventListener('click', () => openAlbum(album)); grid.appendChild(card);
     });
   }
-  function openAlbum(album) {
-    history.pushState({album:album.id}, '', '#' + encodeURIComponent(album.id));
+  function openAlbum(album, updateHistory = true) {
+    if (updateHistory) history.pushState({album:album.id}, '', '#' + encodeURIComponent(album.id));
     index.hidden = true; detail.hidden = false;
     document.getElementById('album-date').textContent = album.date;
     document.getElementById('album-title').textContent = album.title;
     document.getElementById('album-description').textContent = album.description;
     const photos = document.getElementById('photo-grid'); photos.replaceChildren();
-    album.paths.forEach((path, position) => { const url = photo(path); if (!url) return; const image = document.createElement('img'); image.alt = album.title + ' photo ' + (position + 1); image.loading = position < 4 ? 'eager' : 'lazy'; PhotoTools.set(image,url,{width:960,sizes:'(max-width:780px) 50vw, 33vw',lazy:position >= 4,priority:position < 2}); photos.appendChild(image); });
+    const nav = document.getElementById('album-navigation');
+    nav.replaceChildren();
+    const at = albums.indexOf(album);
+    for (const [label, target] of [['Previous collection', albums[at-1]], ['Next collection', albums[at+1]]]) {
+      if (!target) continue;
+      const button = document.createElement('button'); button.type='button'; button.textContent=label;
+      button.onclick=()=>openAlbum(target); nav.appendChild(button);
+    }
+    const book=document.createElement('a'); book.href=back.href; book.textContent='Book a session'; nav.appendChild(book);
+    album.paths.forEach((path, position) => { const url = photo(path); if (!url) return; const image = document.createElement('img'); image.alt = album.title + ' photo ' + (position + 1); image.loading = position < 4 ? 'eager' : 'lazy'; PhotoTools.set(image,url,{width:960,sizes:'(max-width:780px) 50vw, 33vw',lazy:position >= 4,priority:position < 2}); const button=document.createElement('button'); button.type='button'; button.className='photo-view'; button.setAttribute('aria-label','View '+image.alt); button.appendChild(image); button.onclick=()=>showPhoto(album,position); photos.appendChild(button); });
     window.scrollTo({top:0,behavior:'smooth'});
   }
+  const viewer=document.getElementById('photo-viewer');
+  let viewedAlbum, viewedPosition;
+  function showPhoto(album, position) {
+    viewedAlbum=album; viewedPosition=position;
+    const img=viewer.querySelector('img'); img.src=photo(album.paths[position]); img.alt=album.title+' photo '+(position+1);
+    viewer.querySelector('[data-prev]').disabled=position===0;
+    viewer.querySelector('[data-next]').disabled=position===album.paths.length-1;
+    if(!viewer.open) viewer.showModal();
+  }
+  viewer.querySelector('[data-close]').onclick=()=>viewer.close();
+  viewer.querySelector('[data-prev]').onclick=()=>showPhoto(viewedAlbum,viewedPosition-1);
+  viewer.querySelector('[data-next]').onclick=()=>showPhoto(viewedAlbum,viewedPosition+1);
+  viewer.addEventListener('keydown',event=>{
+    if(event.key==='ArrowLeft' && viewedPosition>0) showPhoto(viewedAlbum,viewedPosition-1);
+    if(event.key==='ArrowRight' && viewedPosition<viewedAlbum.paths.length-1) showPhoto(viewedAlbum,viewedPosition+1);
+  });
   detailBack.addEventListener('click', () => { history.pushState({}, '', location.pathname); renderIndex(); window.scrollTo({top:0,behavior:'smooth'}); });
-  window.addEventListener('popstate', () => { const id=decodeURIComponent(location.hash.slice(1)); const album=albums.find(item=>item.id===id); album ? openAlbum(album) : renderIndex(); });
+  window.addEventListener('popstate', () => { const id=decodeURIComponent(location.hash.slice(1)); const album=albums.find(item=>item.id===id); album ? openAlbum(album, false) : renderIndex(); });
   try {
     const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_public_gallery', {method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_slug:slug})});
     if (!response.ok) throw new Error('Could not load the portfolio.');
@@ -64,6 +89,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.title = (data.name || 'Portfolio') + ' — Gallery';
     document.getElementById('gallery-brand').textContent = data.name || 'Portfolio';
     albums = normalise(data); renderIndex();
-    const selected=albums.find(item=>item.id===decodeURIComponent(location.hash.slice(1))); if(selected) openAlbum(selected);
+    const selected=albums.find(item=>item.id===decodeURIComponent(location.hash.slice(1))); if(selected) openAlbum(selected, false);
   } catch (error) { grid.innerHTML='<p class="album-empty">' + error.message + '</p>'; }
 });
