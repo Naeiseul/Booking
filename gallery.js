@@ -82,7 +82,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     collectionArrow('Previous collection','<',albums[at-1]);
     const book=document.createElement('a'); book.href=back.href; book.className='collection-book'; book.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:7px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Book a session'; nav.appendChild(book);
     collectionArrow('Next collection','>',albums[at+1]);
-    album.paths.forEach((path, position) => { const url = photo(path); if (!url) return; const image = document.createElement('img'); image.alt = album.title + ' photo ' + (position + 1); image.loading = position < 4 ? 'eager' : 'lazy'; PhotoTools.set(image,url,{width:960,sizes:'(max-width:780px) 50vw, 33vw',lazy:position >= 4,priority:position < 2}); const button=document.createElement('button'); button.type='button'; button.className='photo-view'; button.setAttribute('aria-label','View '+image.alt); button.appendChild(image); button.onclick=()=>showPhoto(album,position); photos.appendChild(button); });
+    const stable=slug==='nixphotography';
+    const columns=stable?Array.from({length:matchMedia('(max-width:780px)').matches?2:3},()=>{const col=document.createElement('div');col.className='photo-column';photos.appendChild(col);return col;}):[];
+    photos.classList.toggle('stable-columns',stable);
+    album.paths.forEach((path, position) => { const url = photo(path); if (!url) return; const image = document.createElement('img'); image.alt = album.title + ' photo ' + (position + 1); const button=document.createElement('button'); button.type='button'; button.className='photo-view'; button.setAttribute('aria-label','View '+image.alt); button.appendChild(image); button.onclick=()=>showPhoto(album,position);
+      if(stable){button.style.cssText='display:block;width:100%;margin:0 0 8px;';image.style.opacity='0';image.addEventListener('load',()=>{image.style.opacity='1';},{once:true});columns[position%columns.length].appendChild(button);}else photos.appendChild(button);
+      PhotoTools.set(image,url,{width:960,sizes:'(max-width:780px) 50vw, 33vw',lazy:position >= 6,priority:position < 2}); if(image.complete&&image.naturalWidth)image.style.opacity='1';
+    });
+    if(stable){photos.style.cssText='display:grid;columns:auto;grid-template-columns:repeat('+columns.length+',minmax(0,1fr));gap:8px;align-items:start';}else photos.removeAttribute('style');
     window.scrollTo({top:0,behavior:'smooth'});
   }
   const viewer=document.getElementById('photo-viewer');
