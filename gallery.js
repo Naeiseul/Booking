@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       title: album.title || 'Untitled collection',
       date: album.date || '',
       description: album.description || '',
+      layout: ['editorial','polaroid','masonry','cinematic'].includes(album.layout) ? album.layout : 'editorial',
       paths: Array.isArray(album.photo_paths) ? album.photo_paths : [],
       cover: album.cover_photo_path || (album.photo_paths || [])[0] || ''
     })).filter(album => album.paths.length);
@@ -51,7 +52,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('album-date').textContent = album.date;
     document.getElementById('album-title').textContent = album.title;
     document.getElementById('album-description').textContent = album.description;
-    const photos = document.getElementById('photo-grid'); photos.replaceChildren();
+    const photos = document.getElementById('photo-grid'); photos.replaceChildren(); photos.dataset.layout=album.layout || 'editorial';
     const nav = document.getElementById('album-navigation');
     nav.replaceChildren();
     const at = albums.indexOf(album);
