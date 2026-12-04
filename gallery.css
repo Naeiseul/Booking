@@ -7,3 +7,25 @@ body{background:#ebe8e1;color:#24231f;--ink:#24231f;--paper:#faf7f1;--gold:#6557
 .photo-view{display:block;width:100%;break-inside:avoid;border:0;background:transparent;padding:0;cursor:zoom-in;margin:0 0 24px}.photo-grid .photo-view img{margin:0}.photo-view:focus-visible{outline:2px solid #65574d;outline-offset:3px}#album-navigation{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:40px 0}#album-navigation button,#album-navigation a,#photo-viewer button{font:inherit;border:1px solid #9b8d80;background:#faf7f1;color:#24231f;padding:12px 18px;text-decoration:none;cursor:pointer}#photo-viewer{width:min(96vw,1200px);max-width:96vw;max-height:96dvh;background:#24231f;color:#fff;border:0;padding:12px;text-align:center}#photo-viewer::backdrop{background:#161411e8}#photo-viewer img{display:block;max-width:100%;max-height:76dvh;object-fit:contain;margin:12px auto}#photo-viewer button:disabled{opacity:.4;cursor:default}@media(max-width:780px){.photo-view{margin-bottom:12px}}
 
 .photo-grid[data-layout="masonry"] .photo-view img,.photo-grid[data-layout="cinematic"] .photo-view img{border:0;box-shadow:none}.photo-grid[data-layout="polaroid"] .photo-view img{border:10px solid #faf7f1;border-bottom-width:32px;box-shadow:0 4px 12px #35291c16}.photo-grid[data-layout="cinematic"]{columns:1;max-width:1000px;margin-inline:auto;background:#24231f;padding:clamp(12px,3vw,36px)}.photo-grid[data-layout="cinematic"] .photo-view img{max-height:85vh;object-fit:contain;width:100%}.photo-grid[data-layout="editorial"] .photo-view:nth-child(7n+1){column-span:all;max-width:1000px;margin-inline:auto}
+
+/* Consistent collection cards and compact album previews. */
+body{background:#1d1a17;color:#f7f3ed;--ink:#29241f;--paper:#f8f5ef;--line:#ddd4c9}
+.gallery-page{width:min(1180px,calc(100% - 32px));margin:32px auto;padding:24px clamp(16px,3vw,36px) 40px;background:#27231f;border:1px solid #ffffff15;border-radius:24px}
+.gallery-brand,.gallery-back,.album-empty,.album-detail-heading p:last-child{color:#f7f3ed}
+.gallery-eyebrow{color:#c4b6a9}.album-index h1,.album-detail h1{color:#f7f3ed;font:500 clamp(32px,4vw,46px)/1.1 "Cormorant Garamond",serif}
+.album-grid{gap:18px;align-items:stretch}
+.album-card,.album-card:nth-child(3n+1),.album-card:nth-child(3n+2){margin:0;padding:10px;background:var(--paper);border-radius:14px;box-shadow:none;display:flex;flex-direction:column;min-width:0}
+.album-cover,.album-card:nth-child(3n+2) .album-cover{aspect-ratio:4/3;height:auto;width:100%;object-fit:cover;border-radius:8px}
+.album-card h2{font:600 clamp(22px,2.7vw,30px)/1.15 "Cormorant Garamond",serif;color:var(--ink);margin:12px 6px 4px}
+.album-meta:empty,.album-card p:empty,.album-detail-heading p:empty{display:none}
+.album-card p{margin:4px 6px 10px}.album-open{margin-top:auto;padding:10px 6px 4px;border-top:1px solid var(--line);font-size:12px}
+.detail-back{color:#f7f3ed;border:1px solid #ffffff38;border-radius:999px;padding:8px 16px}
+.album-detail-heading{margin:18px auto 28px}
+.photo-grid,.photo-grid[data-layout="cinematic"]{columns:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;max-width:none;padding:0;background:transparent}
+.photo-grid .photo-view,.photo-grid[data-layout="editorial"] .photo-view:nth-child(7n+1){margin:0;min-width:0;max-width:none;column-span:none}
+.photo-grid .photo-view img,.photo-grid[data-layout="cinematic"] .photo-view img{width:100%;height:clamp(160px,25vw,320px);max-height:none;object-fit:cover;border:0;border-radius:8px;box-shadow:none}
+.photo-grid[data-layout="polaroid"] .photo-view img{border:8px solid #faf7f1;border-bottom-width:24px;border-radius:2px}
+.photo-grid[data-layout="masonry"]{display:block;columns:3;column-gap:14px}.photo-grid[data-layout="masonry"] .photo-view{margin-bottom:14px}.photo-grid[data-layout="masonry"] .photo-view img{height:auto;max-height:420px;object-fit:contain}
+#album-navigation button,#album-navigation a{border-radius:999px}
+@media(max-width:780px){.gallery-page{margin:12px auto;width:calc(100% - 20px);padding:16px 12px 28px}.album-grid{gap:12px}.photo-grid,.photo-grid[data-layout="cinematic"]{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-grid[data-layout="masonry"]{columns:2}.gallery-back span{display:inline}.gallery-back{font-size:11px}.gallery-brand{font-size:18px}}
+@media(max-width:390px){.album-grid{grid-template-columns:1fr}}
