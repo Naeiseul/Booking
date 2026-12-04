@@ -40,6 +40,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       const card = document.createElement('button'); card.type = 'button'; card.className = 'album-card';
       const cover = document.createElement('img'); cover.className = 'album-cover'; cover.alt = '';
       const coverUrl = photo(album.cover); if (coverUrl) PhotoTools.set(cover, coverUrl, {width:640,sizes:'(max-width:780px) 50vw, 33vw',lazy:false,priority:true}); card.appendChild(cover);
+      if(slug==='nixphotography'){
+        const alternate=album.paths.find(p=>p!==album.cover && photo(p));
+        if(alternate){
+          const preview=document.createElement('img'); preview.className='album-preview'; preview.alt=''; preview.setAttribute('aria-hidden','true');
+          PhotoTools.set(preview,photo(alternate),{width:640,sizes:'(max-width:780px) 50vw, 33vw',lazy:true});
+          const frame=document.createElement('span'); frame.className='instant-photo'; cover.replaceWith(frame); frame.append(cover,preview);
+        }
+      }
       const meta = document.createElement('div'); meta.className = 'album-meta'; meta.textContent = album.date; card.appendChild(meta);
       const title = document.createElement('h2'); title.textContent = album.title; card.appendChild(title);
       const description = document.createElement('p'); description.textContent = album.description; card.appendChild(description);
