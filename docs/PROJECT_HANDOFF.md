@@ -1,5 +1,8 @@
 # Booking project handoff
 
+## 2026-12-04 gallery development candidate
+Editorial ivory styling, staggered album covers, selective Polaroid frames, modal photo viewing and collection/booking navigation committed on gallery-editorial-v2. Browser history handling adjusted. Not browser tested or deployed. Next: verify existing gallery RPC schema, implement tenant-configurable layouts and admin controls, resolve bulk photo import, test and deploy. No production data changes.
+
 Updated 2026-11-09.
 
 ## Payments, invoices and free email delivery resumed — 2026-11-09 (read first)
