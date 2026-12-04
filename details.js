@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const date = query.get('date') || '';
     const time = query.get('time') || '';
     const serviceId = query.get('service') || '';
+    const requestedAddons = new Set(query.getAll('addon'));
     // Booking availability uses South African time, independently of device timezone.
     const bookingClock = new Intl.DateTimeFormat('en-CA', {
         timeZone:'Africa/Johannesburg', year:'numeric', month:'2-digit', day:'2-digit',
@@ -23,6 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let selectedService = null;
     let serviceConfig = null;
+    let serviceOptionsReadyFor = null;
     let computedTotal = null;
     let computedPaymentDue = null;
     const form = document.getElementById('booking-form');
@@ -68,8 +70,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         (serviceConfig.pricing?.mode==='custom_quote'?[]:(serviceConfig.addons||[])).forEach(addon=>{
             const label=document.createElement('label');label.className='booking-addon-option';
             const input=document.createElement('input');input.type='checkbox';input.value=addon.id;input.dataset.addonId=addon.id;
+            input.checked=requestedAddons.has(addon.id);
             input.addEventListener('change',updatePriceSummary);
-            const text=document.createElement('span');text.textContent=addon.name+' ('+money(addon.price_amount)+(addon.price_basis==='per_person'?' per person':'')+')';
+            const text=document.createElement('span');text.textContent=addon.name+' (+'+money(addon.price_amount)+(addon.price_basis==='per_person'?' per person':'')+')';
             label.append(input,text);root.appendChild(label);
         });
 
