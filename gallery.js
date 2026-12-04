@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     nav.replaceChildren();
     const at = albums.indexOf(album);
     function collectionArrow(label, symbol, target) {
-      const button = document.createElement('button'); button.type='button'; button.className='collection-arrow'; button.textContent=symbol;
+      const button = document.createElement('button'); button.type='button'; button.className='collection-arrow'; button.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(symbol==='<'?'M15 6l-6 6 6 6':'M9 6l6 6-6 6')+'"/></svg>';
       button.setAttribute('aria-label',label); button.title=label; button.disabled=!target;
       if(target) button.onclick=()=>openAlbum(target);
       nav.appendChild(button);
