@@ -57,12 +57,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const nav = document.getElementById('album-navigation');
     nav.replaceChildren();
     const at = albums.indexOf(album);
-    for (const [label, target] of [['Previous collection', albums[at-1]], ['Next collection', albums[at+1]]]) {
-      if (!target) continue;
-      const button = document.createElement('button'); button.type='button'; button.textContent=label;
-      button.onclick=()=>openAlbum(target); nav.appendChild(button);
+    function collectionArrow(label, symbol, target) {
+      const button = document.createElement('button'); button.type='button'; button.className='collection-arrow'; button.textContent=symbol;
+      button.setAttribute('aria-label',label); button.title=label; button.disabled=!target;
+      if(target) button.onclick=()=>openAlbum(target);
+      nav.appendChild(button);
     }
-    const book=document.createElement('a'); book.href=back.href; book.textContent='Book a session'; nav.appendChild(book);
+    collectionArrow('Previous collection','<',albums[at-1]);
+    const book=document.createElement('a'); book.href=back.href; book.className='collection-book'; book.textContent='📅 Book a session'; nav.appendChild(book);
+    collectionArrow('Next collection','>',albums[at+1]);
     album.paths.forEach((path, position) => { const url = photo(path); if (!url) return; const image = document.createElement('img'); image.alt = album.title + ' photo ' + (position + 1); image.loading = position < 4 ? 'eager' : 'lazy'; PhotoTools.set(image,url,{width:960,sizes:'(max-width:780px) 50vw, 33vw',lazy:position >= 4,priority:position < 2}); const button=document.createElement('button'); button.type='button'; button.className='photo-view'; button.setAttribute('aria-label','View '+image.alt); button.appendChild(image); button.onclick=()=>showPhoto(album,position); photos.appendChild(button); });
     window.scrollTo({top:0,behavior:'smooth'});
   }
