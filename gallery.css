@@ -59,3 +59,19 @@ body[data-business="nixphotography"] .photo-grid[data-layout] .photo-view{displa
 #album-navigation :focus-visible{outline:2px solid #fffaf3;outline-offset:3px}
 
 #album-navigation .collection-arrow{box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;min-height:44px;min-width:44px}#album-navigation .collection-arrow svg{display:block;flex:none;margin:0;width:20px;height:20px;pointer-events:none}
+
+/* NIX instant prints: tactile paper, restrained asymmetry, and a second exposure. */
+body[data-business="nixphotography"] .album-grid{gap:clamp(22px,4vw,44px);padding:10px 8px 24px;overflow:visible}
+body[data-business="nixphotography"] .album-card{position:relative;isolation:isolate;overflow:visible;transform:rotate(-1.8deg);transition:transform .28s ease,box-shadow .28s ease;background-color:#f7f3e9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.075'/%3E%3C/svg%3E");box-shadow:3px 9px 16px #201a1855, inset 0 0 2px #fff;border:1px solid #e7e0d4;border-radius:2px;padding:10px 10px 22px}
+body[data-business="nixphotography"] .album-card:nth-child(3n+2){transform:rotate(1.5deg)}
+body[data-business="nixphotography"] .album-card:nth-child(3n){transform:rotate(-.7deg)}
+body[data-business="nixphotography"] .album-card::before{content:"";position:absolute;inset:2px -5px -5px 3px;background:#eee8dc;border:1px solid #d8cfc0;transform:rotate(2.5deg);z-index:-2;box-shadow:2px 4px 7px #201a1833}
+body[data-business="nixphotography"] .album-card::after{content:"";position:absolute;inset:0;background:inherit;z-index:-1;border-radius:inherit}
+body[data-business="nixphotography"] .instant-photo{display:block;position:relative;width:100%;aspect-ratio:4/5;background:transparent}
+body[data-business="nixphotography"] .album-card .album-cover,body[data-business="nixphotography"] .album-card .album-preview{display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:contain;background:transparent;border:0;border-radius:0;margin:0}
+body[data-business="nixphotography"] .album-card .album-preview{position:absolute;inset:0;opacity:0;background:#f7f3e9;transition:opacity .35s ease}
+body[data-business="nixphotography"] .album-card h2{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-style:normal;font-weight:400;font-size:clamp(13px,1.65vw,19px);line-height:1.4;margin:14px 0 0}
+@media(hover:hover){body[data-business="nixphotography"] .album-card:hover{transform:translateY(-6px) rotate(0);z-index:2;box-shadow:5px 16px 26px #201a1866}body[data-business="nixphotography"] .album-card:hover .album-preview{opacity:1}}
+body[data-business="nixphotography"] .album-card:focus-visible{outline:2px solid #fff;outline-offset:5px;transform:rotate(0)}
+@media(max-width:780px){body[data-business="nixphotography"] .album-grid{gap:20px 16px;padding:8px 4px 18px}body[data-business="nixphotography"] .album-card{padding:7px 7px 16px}}
+@media(prefers-reduced-motion:reduce){body[data-business="nixphotography"] .album-card,body[data-business="nixphotography"] .album-preview{transition:none}}
