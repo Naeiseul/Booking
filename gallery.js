@@ -52,7 +52,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       const title = document.createElement('h2'); title.textContent = album.title; card.appendChild(title);
       const description = document.createElement('p'); description.textContent = album.description; card.appendChild(description);
       const open = document.createElement('div'); open.className = 'album-open'; open.innerHTML = '<span>View the gallery (' + album.paths.length + ')</span><span aria-hidden="true">›</span>'; if(slug !== 'nixphotography') card.appendChild(open);
-      card.addEventListener('click', () => openAlbum(album)); grid.appendChild(card);
+      let timer, pointer=null, x=0,y=0, held=false;
+      function finish(){clearTimeout(timer);pointer=null;card.classList.remove('touch-preview');}
+      if(slug==='nixphotography' && card.querySelector('.album-preview')){
+        card.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary)return;finish();held=false;pointer=e.pointerId;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{if(pointer!==null){held=true;card.classList.add('touch-preview');}},300);});
+        card.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&Math.hypot(e.clientX-x,e.clientY-y)>12)finish();});
+        for(const type of ['pointerup','pointercancel','lostpointercapture'])card.addEventListener(type,e=>{if(e.pointerId===pointer)finish();});
+        card.addEventListener('contextmenu',e=>{if(pointer!==null||held)e.preventDefault();});
+      }
+      card.addEventListener('click',e=>{if(held&&e.detail!==0){held=false;return;}held=false;openAlbum(album);}); grid.appendChild(card);
     });
   }
   function openAlbum(album, updateHistory = true) {
