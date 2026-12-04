@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const path = location.pathname.split('/').filter(Boolean);
   const slug = path[0] || new URLSearchParams(location.search).get('biz') || '';
+  document.body.dataset.business = slug;
   const grid = document.getElementById('album-grid');
   const index = document.getElementById('album-index');
   const detail = document.getElementById('album-detail');
@@ -42,7 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const meta = document.createElement('div'); meta.className = 'album-meta'; meta.textContent = album.date; card.appendChild(meta);
       const title = document.createElement('h2'); title.textContent = album.title; card.appendChild(title);
       const description = document.createElement('p'); description.textContent = album.description; card.appendChild(description);
-      const open = document.createElement('div'); open.className = 'album-open'; open.innerHTML = '<span>View the gallery (' + album.paths.length + ')</span><span aria-hidden="true">›</span>'; card.appendChild(open);
+      const open = document.createElement('div'); open.className = 'album-open'; open.innerHTML = '<span>View the gallery (' + album.paths.length + ')</span><span aria-hidden="true">›</span>'; if(slug !== 'nixphotography') card.appendChild(open);
       card.addEventListener('click', () => openAlbum(album)); grid.appendChild(card);
     });
   }
