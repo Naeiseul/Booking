@@ -75,3 +75,6 @@ body[data-business="nixphotography"] .album-card h2{font-family:"Segoe Print","B
 body[data-business="nixphotography"] .album-card:focus-visible{outline:2px solid #fff;outline-offset:5px;transform:rotate(0)}
 @media(max-width:780px){body[data-business="nixphotography"] .album-grid{gap:20px 16px;padding:8px 4px 18px}body[data-business="nixphotography"] .album-card{padding:7px 7px 16px}}
 @media(prefers-reduced-motion:reduce){body[data-business="nixphotography"] .album-card,body[data-business="nixphotography"] .album-preview{transition:none}}
+
+/* Separate mobile back navigation from the centered brand. */
+@media(max-width:780px){body[data-business="nixphotography"] .gallery-header{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;row-gap:16px;align-items:center}body[data-business="nixphotography"] .gallery-back{grid-column:1;grid-row:1;justify-self:start;min-height:32px}body[data-business="nixphotography"] .gallery-brand{grid-column:1;grid-row:2;justify-self:center;text-align:center;font-size:25px}}
