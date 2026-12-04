@@ -50,3 +50,10 @@ body[data-business="nixphotography"] .photo-grid[data-layout] .photo-view img,bo
 body[data-business="nixphotography"] .photo-grid[data-layout]{display:block;columns:3;column-gap:10px;max-width:none;padding:0;background:transparent}
 body[data-business="nixphotography"] .photo-grid[data-layout] .photo-view{display:block;break-inside:avoid;column-span:none;margin:0 0 10px;width:100%;max-width:none}
 @media(max-width:780px){body[data-business="nixphotography"] .photo-grid[data-layout]{columns:2;column-gap:8px}body[data-business="nixphotography"] .photo-grid[data-layout] .photo-view{margin-bottom:8px}}
+
+#album-navigation{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(8px,2vw,18px)}
+#album-navigation .collection-arrow{display:grid;place-items:center;width:44px;height:44px;padding:0;flex:0 0 44px;border-radius:50%;font-size:22px;line-height:1}
+#album-navigation .collection-arrow:disabled{opacity:.35;cursor:default}
+#album-navigation .collection-book{background:#593b2b;color:#fffaf3;border:1px solid #593b2b;border-radius:999px;padding:13px 22px;white-space:nowrap;font-weight:600}
+#album-navigation .collection-book:hover{background:#704b36}
+#album-navigation :focus-visible{outline:2px solid #fffaf3;outline-offset:3px}
