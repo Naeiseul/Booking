@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const data = await response.json(); if (!data) throw new Error('Could not find this portfolio.');
     document.title = (data.name || 'Portfolio') + ' — Gallery';
     document.getElementById('gallery-brand').textContent = data.name || 'Portfolio';
-    albums = normalise(data); renderIndex();
+    albums = normalise(data); if(slug==='nixphotography'){const ambient=photo(albums.find(a=>/couple/i.test(a.title))?.cover || albums[0]?.cover);if(ambient)document.body.style.setProperty('--ambient-photo','url("'+ambient+'")');} renderIndex();
     const selected=albums.find(item=>item.id===decodeURIComponent(location.hash.slice(1))); if(selected) openAlbum(selected, false);
   } catch (error) { grid.innerHTML='<p class="album-empty">' + error.message + '</p>'; }
 });
