@@ -330,7 +330,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             let picker=document.getElementById('nix-collection-picker');
             if(!picker){
                 picker=document.createElement('select');picker.id='nix-collection-picker';picker.setAttribute('aria-label','Choose collection');
-                picker.style.cssText='width:100%;padding:14px 12px;margin:0 0 18px;background:transparent;border:1px solid #a99b8b;border-radius:3px;color:#332c26;font:inherit';
+                picker.style.cssText='width:100%;min-height:52px;padding:14px 44px 14px 14px;margin:0 0 18px;appearance:none;-webkit-appearance:none;background:#fffaf1 url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23593b2b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E\") no-repeat right 12px center;border:1px solid #806b58;border-radius:4px;color:#332c26;font:inherit;font-size:16px;font-weight:600;cursor:pointer';
                 catalogueEl.querySelector('.service-carousel-navigation').before(picker);
                 picker.addEventListener('change',()=>{activeCategoryId=picker.value;renderCatalogue();});
             }
