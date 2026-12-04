@@ -12,6 +12,7 @@
             var path = window.location.pathname;
             var parts = path.split('/').filter(Boolean);
             var slug = parts[parts.length - 1] || 'default';
+            if (parts[0] === 'admin' && parts[1] === 'nixphotography') document.documentElement.dataset.adminTheme = 'atelier';
             var link = document.createElement('link');
             link.rel = 'manifest';
             link.href = '/api/manifest?slug=' + encodeURIComponent(slug);
@@ -22,6 +23,31 @@
     <link rel="stylesheet" href="/admin.css?v=14">
     <link rel="stylesheet" href="/finance.css?v=2">
     <link rel="stylesheet" href="/profile.css?v=7">
+
+<style>
+html[data-admin-theme="atelier"] .admin-page {background:#eee7dc;color:#392d25;--surface:#fffaf2;--text:#392d25;--muted:#74675b;--ui-action:#604534;--ui-action-text:#fffaf2;--ui-hover:#493326;--ui-ink:#604534;--ui-soft:#e9dfd0;--ui-focus:#98775b;}
+[data-admin-theme="atelier"] .admin-sidebar {background:#392d25;color:#fffaf2;border-radius:8px;padding:24px 16px;}
+[data-admin-theme="atelier"] .admin-sidebar-avatar {background:#f7f1e7;border-radius:50%;color:#604534;}
+[data-admin-theme="atelier"] .admin-business-name {font-family:Georgia,serif;font-size:19px;font-weight:400;}
+[data-admin-theme="atelier"] .admin-sidebar-caption {color:#cbbbab;}
+[data-admin-theme="atelier"] .admin-navigation a {color:#e9dfd0;border-radius:5px;}
+[data-admin-theme="atelier"] .admin-navigation a:hover,[data-admin-theme="atelier"] .admin-page .admin-navigation a[aria-current="page"]:hover,[data-admin-theme="atelier"] .admin-navigation a[aria-current="page"] {background:#604b3d;color:#fffaf2;box-shadow:inset 2px 0 #d8bda0;}
+[data-admin-theme="atelier"] .admin-sidebar-footer {border-color:#665548;}
+[data-admin-theme="atelier"] .admin-sidebar-footer a {color:#e9dfd0;}
+[data-admin-theme="atelier"] .admin-content {background:transparent;box-shadow:none;}
+[data-admin-theme="atelier"] .admin-section-title {font:italic 400 clamp(30px,4vw,44px)/1.2 Georgia,serif;color:#392d25;letter-spacing:-.025em;}
+[data-admin-theme="atelier"] .admin-page #calendar-panel {background:#fffaf2;border:1px solid #d7c9b8;border-radius:8px;padding:clamp(16px,3vw,32px);}
+[data-admin-theme="atelier"] .admin-page #calendar-panel .day-tab {background:#604534;color:#fffaf2;border:1px solid #604534;border-radius:5px;}
+[data-admin-theme="atelier"] .admin-page #calendar-panel .day-tab.active {background:#fffaf2;color:#493326;border:2px solid #604534;box-shadow:0 2px 8px #392d2514;}
+[data-admin-theme="atelier"] .admin-page #calendar-panel .time-chip {border:1px solid #a9937d;border-radius:5px;}
+[data-admin-theme="atelier"] .admin-page #calendar-panel .time-chip.open {background:#fffaf2;color:#493326;}
+[data-admin-theme="atelier"] .admin-page #calendar-panel .time-chip.taken {background:#604534;color:#fffaf2;}
+[data-admin-theme="atelier"] .admin-calendar-key {background:#fffaf2;border-color:#604534;}
+[data-admin-theme="atelier"] .admin-calendar-key.is-unavailable {background:#604534;}
+[data-admin-theme="atelier"] .admin-calendar-legend,[data-admin-theme="atelier"] .admin-calendar-day-help {color:#74675b;}
+[data-admin-theme="atelier"] .admin-contact-links a {filter:grayscale(1);}
+@media(max-width:800px){[data-admin-theme="atelier"] .admin-sidebar {padding:16px 12px;gap:12px;}[data-admin-theme="atelier"] .admin-shell.admin-ready {gap:16px;}[data-admin-theme="atelier"] .admin-navigation a {font-size:12px;}}
+</style>
 </head>
 <body class="admin-page">
     <div class="admin-shell" id="admin-shell">
