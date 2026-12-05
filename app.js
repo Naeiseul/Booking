@@ -213,7 +213,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const total=document.createElement('div');total.style.cssText='margin-top:16px;font-size:14px;line-height:1.8';
         function kind(a){const n=a.name.toLowerCase();return /hair/.test(n)&&/make.?up/.test(n)?'combo':/hair/.test(n)?'hair':/make.?up/.test(n)?'makeup':'other';}
         function refresh(){
-            for(const [a,b,mark] of buttons){const on=studioChoices.has(a.id);b.setAttribute('aria-pressed',String(on));b.style.background=on?'#e2d4c1':'#f9f5ed';mark.textContent=on?'✓':'+';}
+            for(const [a,b,mark] of buttons){const on=studioChoices.has(a.id);b.setAttribute('aria-pressed',String(on));b.style.background=on?'#e2d4c1':'#f9f5ed';mark.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none"><path d="'+(on?'M5 12l4 4L19 6':'M12 5v14M5 12h14')+'"/></svg>';}
             const amount=studioTotal(service),pay=service.booking_config?.payment||{};
             total.replaceChildren();
             const line=document.createElement('strong');line.textContent='Total: '+studioMoney(amount);total.append(line);
@@ -222,7 +222,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         for(const a of addons){
             const b=document.createElement('button');b.type='button';b.style.cssText='display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;margin:6px 0;border:1px solid #cdbda9;border-radius:4px;color:#392d25;text-align:left;font:inherit;font-size:13px;cursor:pointer';
-            const mark=document.createElement('span');mark.style.cssText='border:1px solid #80634b;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;flex:none';
+            const mark=document.createElement('span');mark.style.cssText='border:1px solid #80634b;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;line-height:1;flex:none';
             const label=document.createElement('span');label.textContent=a.name;label.style.flex='1';const price=document.createElement('span');price.textContent='+'+studioMoney(a.price_amount);b.append(mark,label,price);
             b.onclick=()=>{if(studioChoices.has(a.id))studioChoices.delete(a.id);else{const k=kind(a);for(const other of addons){if((k==='combo'&&['hair','makeup'].includes(kind(other)))||(['hair','makeup'].includes(k)&&kind(other)==='combo'))studioChoices.delete(other.id);}studioChoices.add(a.id);}refresh();};
             buttons.push([a,b,mark]);panel.append(b);
