@@ -48,15 +48,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     async function loadServiceOpenings(service, force = false) {
         if (!service) return slotsByDate;
-        const cached=serviceSlotsCache.get(service.id);
+        const selectedExtras=bizSlug==='nixphotography'&&studioChoiceService===service.id?[...studioChoices].sort():[];
+        const cacheKey=service.id+':'+selectedExtras.join(',');
+        const cached=serviceSlotsCache.get(cacheKey);
         if (!force&&cached&&Date.now()-cached.loadedAt<15000) {slotsByDate=cached.byDate;return slotsByDate;}
         const from=localDateString(new Date());
         const untilDate=new Date(from+'T12:00:00');untilDate.setDate(untilDate.getDate()+89);
         const to=localDateString(untilDate);
-        const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_service_availability',{
+        const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+(selectedExtras.length?'get_service_availability_with_addons':'get_service_availability'),{
             method:'POST',cache:'no-store',
             headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
-            body:JSON.stringify({p_slug:bizSlug,p_service_id:service.id,p_from:from,p_to:to})
+            body:JSON.stringify({p_slug:bizSlug,p_service_id:service.id,p_from:from,p_to:to,...(selectedExtras.length?{p_selected_addons:selectedExtras}:{})})
         });
         if(!response.ok)throw new Error('Could not load times for this service.');
         const openings=await response.json(),byDate={};
@@ -64,7 +66,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if(!byDate[slot.date])byDate[slot.date]=[];
             byDate[slot.date].push(slot);
         });
-        serviceSlotsCache.set(service.id,{loadedAt:Date.now(),byDate});
+        serviceSlotsCache.set(cacheKey,{loadedAt:Date.now(),byDate});
         slotsByDate=byDate;
         return byDate;
     }
