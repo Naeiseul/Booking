@@ -71,7 +71,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             const label=document.createElement('label');label.className='booking-addon-option';
             const input=document.createElement('input');input.type='checkbox';input.value=addon.id;input.dataset.addonId=addon.id;
             input.checked=requestedAddons.has(addon.id);
-            input.addEventListener('change',updatePriceSummary);
+            input.addEventListener('change',()=>{
+                if(bizSlug==='nixphotography' && input.checked){
+                    const kind=a=>{const n=a.name.toLowerCase();return /hair/.test(n)&&/make.?up/.test(n)?'combo':/hair/.test(n)?'hair':/make.?up/.test(n)?'makeup':'other';};
+                    const k=kind(addon);
+                    for(const other of serviceConfig.addons||[]){
+                        if((k==='combo'&&['hair','makeup'].includes(kind(other)))||(['hair','makeup'].includes(k)&&kind(other)==='combo')){
+                            for(const control of root.querySelectorAll('[data-addon-id]'))if(control.dataset.addonId===other.id)control.checked=false;
+                        }
+                    }
+                }
+                updatePriceSummary();
+            });
             const text=document.createElement('span');text.textContent=addon.name+' (+'+money(addon.price_amount)+(addon.price_basis==='per_person'?' per person':'')+')';
             label.append(input,text);root.appendChild(label);
         });
