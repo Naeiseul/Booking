@@ -14,13 +14,13 @@
 <style>
 /* Editorial cover grid; original instant-print theme remains in gallery.css. */
 body[data-business="nixphotography"] .album-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,24px);padding:0;max-width:900px}
-body[data-business="nixphotography"] .album-grid .album-card{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;padding:0;margin:0;border:0;border-radius:0;background:#453b32;box-shadow:none;transform:none;isolation:isolate}
+body[data-business="nixphotography"] .album-grid .album-card{position:relative;display:block;aspect-ratio: 1 / 1.06;overflow:hidden;padding:0;margin:0;border:0;border-radius:0;background:#453b32;box-shadow:none;transform:none;isolation:isolate}
 body[data-business="nixphotography"] .album-grid .album-card::before{content:none}
 body[data-business="nixphotography"] .album-grid .album-card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#0001,#0005 50%,#0007);pointer-events:none}
 body[data-business="nixphotography"] .album-grid .instant-photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
 body[data-business="nixphotography"] .album-grid .album-card .album-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;aspect-ratio:auto;transition:transform .4s ease}
 body[data-business="nixphotography"] .album-grid .album-preview,body[data-business="nixphotography"] .album-grid .album-meta,body[data-business="nixphotography"] .album-grid .album-card p{display:none}
-body[data-business="nixphotography"] .album-grid .album-card h2{position:absolute;z-index:2;inset:0;display:grid;place-content:center;padding:12px;margin:0;color:#fff;font:400 clamp(12px,2vw,22px)/1.5 "Plus Jakarta Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;text-shadow:0 1px 6px #0009}
+body[data-business="nixphotography"] .album-grid .album-card h2{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px;margin:0;color:#fff;font:400 clamp(10px,1.65vw,19px)/1.55 "Plus Jakarta Sans",sans-serif;letter-spacing:.24em;text-transform:uppercase;text-align:center;text-shadow:0 1px 6px #0009}
 body[data-business="nixphotography"] .album-grid .album-card.touch-preview{transform:none;box-shadow:none}
 @media(hover:hover){body[data-business="nixphotography"] .album-grid .album-card:hover{transform:none;box-shadow:none}body[data-business="nixphotography"] .album-grid .album-card:hover .album-cover{transform:scale(1.045)}}
 @media(prefers-reduced-motion:reduce){body[data-business="nixphotography"] .album-grid .album-card .album-cover{transition:none}}
@@ -52,5 +52,13 @@ body[data-business="nixphotography"] .album-grid .album-card.touch-preview{trans
   <script defer src="/config.js"></script>
   <script defer src="/photo-tools.js?v=2"></script>
   <script defer src="/gallery.js?v=35"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const grid=document.getElementById('album-grid');
+ if(document.body.dataset.business!=='nixphotography'||!grid)return;
+ const format=()=>{for(const title of grid.querySelectorAll('.album-card h2')){if(title.dataset.formatted)continue;const match=title.textContent.match(/^(.*?)\s+(Collection)$/i);if(!match)continue;title.dataset.formatted='true';const name=document.createElement('span');name.textContent=match[1];const suffix=document.createElement('span');suffix.textContent=match[2];title.replaceChildren(name,suffix);}};
+ new MutationObserver(format).observe(grid,{childList:true,subtree:true});format();
+});
+</script>
 </body>
 </html>
