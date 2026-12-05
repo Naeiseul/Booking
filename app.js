@@ -192,6 +192,45 @@ document.addEventListener("DOMContentLoaded", async () => {
         button.addEventListener('click', () => showStep(button.dataset.step, true));
     });
 
+
+    const studioChoices = new Set();
+    let studioChoiceService = null;
+    function studioAddons(service) {
+        return bizSlug==='nixphotography' && /studio/i.test(categories.find(c=>c.id===service?.category_id)?.label||'') ? (service?.booking_config?.addons||[]).filter(a=>a.price_basis==='per_booking') : [];
+    }
+    function studioTotal(service) {
+        return Number(service.booking_config?.pricing?.amount ?? service.price_amount)+studioAddons(service).filter(a=>studioChoices.has(a.id)&&studioChoiceService===service.id).reduce((n,a)=>n+Number(a.price_amount),0);
+    }
+    function studioMoney(cents){return new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(cents/100);}
+    function renderStudioExtras(card,service){
+        const addons=studioAddons(service);if(!addons.length)return;
+        if(studioChoiceService!==service.id){studioChoices.clear();studioChoiceService=service.id;}
+        const panel=document.createElement('section');panel.style.cssText='padding:18px;background:#f7f3e9;border-top:1px solid #d7c9b8;color:#392d25;width:100%;box-sizing:border-box';
+        const heading=document.createElement('h4');heading.textContent='A little something extra';heading.style.cssText='font:italic 500 25px Georgia,serif;margin:0 0 6px';
+        const intro=document.createElement('p');intro.textContent='Personal touches to complete your experience.';intro.style.cssText='font-size:13px;margin:0 0 14px';
+        panel.append(heading,intro);
+        const buttons=[];
+        const total=document.createElement('div');total.style.cssText='margin-top:16px;font-size:14px;line-height:1.8';
+        function kind(a){const n=a.name.toLowerCase();return /hair/.test(n)&&/make.?up/.test(n)?'combo':/hair/.test(n)?'hair':/make.?up/.test(n)?'makeup':'other';}
+        function refresh(){
+            for(const [a,b,mark] of buttons){const on=studioChoices.has(a.id);b.setAttribute('aria-pressed',String(on));b.style.background=on?'#e2d4c1':'#f9f5ed';mark.textContent=on?'✓':'+';}
+            const amount=studioTotal(service),pay=service.booking_config?.payment||{};
+            total.replaceChildren();
+            const line=document.createElement('strong');line.textContent='Total: '+studioMoney(amount);total.append(line);
+            if(pay.mode==='percentage_deposit'){const fee=document.createElement('div');fee.textContent=pay.percentage+'% booking fee: '+studioMoney(Math.round(amount*Number(pay.percentage)/100));total.append(fee);}
+            renderBookingSummary();
+        }
+        for(const a of addons){
+            const b=document.createElement('button');b.type='button';b.style.cssText='display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;margin:6px 0;border:1px solid #cdbda9;border-radius:4px;color:#392d25;text-align:left;font:inherit;font-size:13px;cursor:pointer';
+            const mark=document.createElement('span');mark.style.cssText='border:1px solid #80634b;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;flex:none';
+            const label=document.createElement('span');label.textContent=a.name;label.style.flex='1';const price=document.createElement('span');price.textContent='+'+studioMoney(a.price_amount);b.append(mark,label,price);
+            b.onclick=()=>{if(studioChoices.has(a.id))studioChoices.delete(a.id);else{const k=kind(a);for(const other of addons){if((k==='combo'&&['hair','makeup'].includes(kind(other)))||(['hair','makeup'].includes(k)&&kind(other)==='combo'))studioChoices.delete(other.id);}studioChoices.add(a.id);}refresh();};
+            buttons.push([a,b,mark]);panel.append(b);
+        }
+        const next=document.createElement('button');next.type='button';next.className='luxury-select-btn';next.textContent='Choose your date';next.style.cssText='margin-top:12px;width:100%;background:#604534;color:#fffaf2';next.onclick=advanceToSchedule;
+        panel.append(total,next);card.append(panel);refresh();
+    }
+
     function serviceDuration(service) {
         const duration = Number(service.booking_config?.duration_minutes || service.duration_minutes);
         if (!Number.isFinite(duration) || duration <= 0) return '';
@@ -238,7 +277,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const fields = {
             'booking-summary-name': selectedService ? selectedService.name : '',
             'booking-summary-details': selectedService ? serviceDetails(selectedService) : '',
-            'booking-summary-price': selectedService ? servicePrice(selectedService, true) : ''
+            'booking-summary-price': selectedService ? (studioAddons(selectedService).length ? studioMoney(studioTotal(selectedService)) : servicePrice(selectedService, true)) : ''
         };
         Object.entries(fields).forEach(([id, text]) => {
             const element = document.getElementById(id);
@@ -392,6 +431,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     if (choose.disabled) return;
                     if (!selectedService || selectedService.id !== service.id) {
                         selectedSlot = null;
+                        studioChoices.clear();studioChoiceService=service.id;
                         selectedService = service;
                         requestedServiceId = '';
                         availabilityLoaded = false;
@@ -414,6 +454,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
                 body.appendChild(choose);
                 card.appendChild(body);
+                if(isSelected)renderStudioExtras(card,service);
                 serviceList.appendChild(card);
               }
             } else {
@@ -476,7 +517,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         updateBookButton();
         if (bookButton.disabled) return;
         const query = new URLSearchParams(selectedSlot);
-        if (selectedService) query.set('service', selectedService.id);
+        if (selectedService) {query.set('service', selectedService.id);if(studioChoiceService===selectedService.id)for(const a of studioAddons(selectedService))if(studioChoices.has(a.id))query.append('addon',a.id);}
         window.location.href = `/${encodeURIComponent(bizSlug)}/details?${query}`;
     }
     bookButton.addEventListener('click', goToDetails);
