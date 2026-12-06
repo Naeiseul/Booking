@@ -203,6 +203,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const studioChoices = new Set();
     let studioChoiceService = null;
+    function isNixStandaloneExtra(service){
+        return bizSlug==='nixphotography' && (/^(additional\b|short edited video add-on$)/i.test(service?.name||'') || /^(additional services|beauty add[ -]?ons)$/i.test(categories.find(c=>c.id===service?.category_id)?.label||''));
+    }
     function studioAddons(service) {
         return bizSlug==='nixphotography' && (service?.booking_config?.pricing?.mode||'fixed')==='fixed' ? (service?.booking_config?.addons||[]).filter(a=>a.price_basis==='per_booking') : [];
     }
@@ -374,7 +377,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const service = services[currentServiceIndex] || null;
         const bookableCategories=grouped?categories.filter(c=>! /^(additional services|beauty add[ -]?ons)$/i.test(c.label.trim())):categories;
         if(grouped&&!bookableCategories.some(c=>c.id===activeCategoryId))activeCategoryId=bookableCategories[0]?.id||null;
-        const visibleServices = grouped ? services.filter(item => (item.category_id || '__individual__') === activeCategoryId) : (service ? [service] : []);
+        const visibleServices = grouped ? services.filter(item => !isNixStandaloneExtra(item) && (item.category_id || '__individual__') === activeCategoryId) : (service ? [service] : []);
         if(grouped){
             let picker=document.getElementById('nix-collection-picker');
             if(!picker){
@@ -831,7 +834,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             services = nextServices;
             currentServiceIndex = selectedService ? Math.max(0, services.findIndex(service => service.id === selectedService.id)) : 0;
             if (requestedServiceId) {
-                selectedService = services.find(service => service.id === requestedServiceId && service.service_type === 'private') || null;
+                selectedService = services.find(service => service.id === requestedServiceId && service.service_type === 'private' && !isNixStandaloneExtra(service)) || null;
                 if (selectedService) {
                     currentServiceIndex = Math.max(0, services.findIndex(service => service.id === selectedService.id));
                     activeStep = 'schedule';
