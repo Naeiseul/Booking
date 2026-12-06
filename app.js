@@ -216,6 +216,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Preview only: basket checkout remains disabled until multi-service scheduling is implemented.
     const basketPreviewEnabled = bizSlug==='nixphotography' && new URLSearchParams(location.search).get('basketPreview')==='1';
     const bookingBasket = new Map();
+    const basketCustomerDraft={first_name:'',last_name:'',email:'',phone:'',notes:''};
     const basketStorageKey='logtraq:basket-preview:v1:'+bizSlug;
     function saveBasketPreview(){
         if(!basketPreviewEnabled)return;
@@ -283,6 +284,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         const payload=[...bookingBasket].map(([id,x])=>({service_id:id,date:x.date,time:x.time,addons:x.extras.map(a=>a.id)}));
         try{const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/review_nix_basket',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_slug:bizSlug,p_items:payload})});const data=await response.json();if(!response.ok)throw Error(data.message||'Review unavailable');if(!Number.isFinite(data.total)||!Number.isFinite(data.deposit))throw Error('Invalid review response');review.textContent='Checked total: '+studioMoney(data.total)+' · Booking fee: '+studioMoney(data.deposit)+' · Balance: '+studioMoney(data.balance)+(data.total!==total?' · Prices have changed; review the updated amount.':'')+'. Times are not reserved yet.';}catch(error){review.textContent='Unable to confirm basket: '+error.message+'. Your selections are saved.';}finally{prepare.disabled=false;}};
         panel.append(prepare,review);
+        if(bookingBasket.size){
+            const contact=document.createElement('form');contact.style.cssText='display:grid;gap:10px;margin-top:16px;padding:16px;border:1px solid #cbbba8;background:#fffaf2;border-radius:4px;color:#392d25';
+            const heading=document.createElement('h3');heading.textContent='Your details';contact.append(heading);
+            const hint=document.createElement('p');hint.textContent='Enter your contact details once for all selected sessions. This preview does not submit them.';contact.append(hint);
+            for(const [key,label,type,autocomplete] of [['first_name','First name','text','given-name'],['last_name','Last name','text','family-name'],['email','Email address','email','email'],['phone','Phone number','tel','tel'],['notes','General notes (optional)','textarea','off']]){
+                const field=document.createElement('label');field.style.cssText='display:grid;gap:5px;font-size:14px';field.append(document.createTextNode(label));
+                const control=document.createElement(type==='textarea'?'textarea':'input');if(type!=='textarea')control.type=type;control.autocomplete=autocomplete;control.name=key;control.required=key!=='notes';control.maxLength=key==='email'?254:key==='phone'?30:key==='notes'?2000:100;control.value=basketCustomerDraft[key];control.style.cssText='width:100%;box-sizing:border-box;padding:10px;border:1px solid #bca993;border-radius:4px;background:#fff;color:#392d25;font:inherit';control.addEventListener('input',()=>{basketCustomerDraft[key]=control.value;});field.append(control);contact.append(field);
+            }
+            const check=document.createElement('button');check.type='submit';check.textContent='Check contact details';check.className='luxury-select-btn';const feedback=document.createElement('p');feedback.setAttribute('aria-live','polite');contact.append(check,feedback);contact.onsubmit=e=>{e.preventDefault();feedback.textContent=Object.entries(basketCustomerDraft).some(([k,v])=>k!=='notes'&&!v.trim())?'Complete all required contact details.':'Contact details ready. Booking submission is not enabled yet.';};panel.append(contact);
+        }
         const note=document.createElement('p');note.textContent='Preview only. Multiple-service checkout is not yet available.';panel.append(note);
     }
     function syncBasketSelection(service){
