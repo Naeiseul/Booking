@@ -216,6 +216,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Preview only: basket checkout remains disabled until multi-service scheduling is implemented.
     const basketPreviewEnabled = bizSlug==='nixphotography' && new URLSearchParams(location.search).get('basketPreview')==='1';
     const bookingBasket = new Map();
+    const basketStorageKey='logtraq:basket-preview:v1:'+bizSlug;
+    function saveBasketPreview(){
+        if(!basketPreviewEnabled)return;
+        try{sessionStorage.setItem(basketStorageKey,JSON.stringify([...bookingBasket]));}catch(error){console.warn('Basket storage unavailable');}
+    }
+    function restoreBasketPreview(){
+        if(!basketPreviewEnabled)return;
+        try{
+            const entries=JSON.parse(sessionStorage.getItem(basketStorageKey)||'[]');
+            if(!Array.isArray(entries))return;
+            for(const entry of entries.slice(0,70)){
+                if(!Array.isArray(entry)||entry.length!==2)continue;
+                const [id,item]=entry;
+                if(typeof id!=='string'||!item||typeof item.name!=='string'||!Array.isArray(item.extras)||!Number.isFinite(item.amount)||item.amount<0||!Number.isFinite(item.duration)||item.duration<=0)continue;
+                bookingBasket.set(id,item);
+            }
+        }catch(error){console.warn('Basket could not be restored');}
+        if(bookingBasket.size)renderBasketPreview();
+    }
+    if(basketPreviewEnabled)window.addEventListener('load',restoreBasketPreview,{once:true});
     function basketOverlap(a,b){
         if(!a.date||!a.time||!b.date||!b.time)return false;
         const start=x=>Date.parse(x.date+'T'+x.time.slice(0,5)+':00Z');
@@ -247,14 +267,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                     if(!response.ok)throw Error('Unable to load times');
                     const slots=await response.json();if(date.value!==chosen)return;
                     for(const slot of slots.filter(slot=>slotIsFuture(slot)&&(slot.status===undefined||slot.status==='open'))){const value=slot.time||slot.start_time;if(value)time.append(new Option(String(value).slice(0,5),value));}
-                    time.value=item.time||'';if(!time.value)item.time='';
+                    time.value=item.time||'';if(!time.value){item.time='';saveBasketPreview();}
                     time.disabled=time.options.length<=1;message.textContent=time.disabled?'No available times on this date.':'';
                 }catch(error){if(date.value===chosen)message.textContent='Could not load times. Choose the date again to retry.';}
             }
-            date.onchange=()=>{item.date=date.value;item.time='';loadTimes();};
-            time.onchange=()=>{item.time=time.value;const conflict=[...bookingBasket.entries()].find(([otherId,other])=>otherId!==id&&basketOverlap(item,other));if(conflict){item.time='';time.value='';message.textContent='This overlaps with '+conflict[1].name+'. Choose another time.';}else message.textContent='';};
+            date.onchange=()=>{item.date=date.value;item.time='';saveBasketPreview();loadTimes();};
+            time.onchange=()=>{item.time=time.value;const conflict=[...bookingBasket.entries()].find(([otherId,other])=>otherId!==id&&basketOverlap(item,other));if(conflict){item.time='';time.value='';message.textContent='This overlaps with '+conflict[1].name+'. Choose another time.';}else message.textContent='';saveBasketPreview();};
             row.append(date,time,message);loadTimes();
-            const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{bookingBasket.delete(id);renderBasketPreview();};row.append(remove);panel.append(row);
+            const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{bookingBasket.delete(id);saveBasketPreview();renderBasketPreview();};row.append(remove);panel.append(row);
         }
         const sum=document.createElement('p');sum.textContent='Basket total: '+studioMoney(total);panel.append(sum);
         const note=document.createElement('p');note.textContent='Preview only. Multiple-service checkout is not yet available.';panel.append(note);
@@ -262,7 +282,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function addBasketPreviewButton(card,service){
         if(!basketPreviewEnabled || (service.booking_config?.pricing?.mode||'fixed')!=='fixed')return;
         const button=document.createElement('button');button.type='button';button.className='luxury-select-btn';button.textContent='Add to basket (preview)';
-        button.onclick=()=>{const extras=studioChoiceService===service.id?studioAddons(service).filter(a=>studioChoices.has(a.id)):[];bookingBasket.set(service.id,{name:service.name,extras,duration:Number(service.booking_config?.duration_minutes||service.duration_minutes)+extras.reduce((n,a)=>n+({'Additional photography coverage (30 min)':30,'Extra time (30 min)':30,'Additional coverage (per hour)':60}[a.name]||0),0),amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0)});renderBasketPreview();};
+        button.onclick=()=>{const extras=studioChoiceService===service.id?studioAddons(service).filter(a=>studioChoices.has(a.id)):[];bookingBasket.set(service.id,{name:service.name,extras,duration:Number(service.booking_config?.duration_minutes||service.duration_minutes)+extras.reduce((n,a)=>n+({'Additional photography coverage (30 min)':30,'Extra time (30 min)':30,'Additional coverage (per hour)':60}[a.name]||0),0),amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0)});saveBasketPreview();renderBasketPreview();};
         card.append(button);
     }
     function renderStudioExtras(card,service){
