@@ -275,6 +275,19 @@ document.addEventListener("DOMContentLoaded", async () => {
             date.onchange=()=>{item.date=date.value;item.time='';item.requestId=crypto.randomUUID();saveBasketPreview();loadTimes();};
             time.onchange=()=>{if(item.time!==time.value)item.requestId=crypto.randomUUID();item.time=time.value;const conflict=[...bookingBasket.entries()].find(([otherId,other])=>otherId!==id&&basketOverlap(item,other));if(conflict){item.time='';time.value='';message.textContent='This overlaps with '+conflict[1].name+'. Choose another time.';}else message.textContent='';saveBasketPreview();};
             row.append(date,time,message);loadTimes();
+            const config=services.find(s=>s.id===id)?.booking_config;
+            if(config){
+                const requirements=document.createElement('fieldset');requirements.style.cssText='display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid #cbbba8';
+                const legend=document.createElement('legend');legend.textContent='Session details';requirements.append(legend);
+                const draft=item.requirements||(item.requirements={answers:{}});
+                function field(label,control,key,required=false){const wrap=document.createElement('label');wrap.style.cssText='display:grid;gap:4px';wrap.append(document.createTextNode(label));control.required=required;control.value=draft[key]??'';control.addEventListener('change',()=>{draft[key]=control.value;item.requestId=crypto.randomUUID();saveBasketPreview();});wrap.append(control);requirements.append(wrap);}
+                const min=Number(config.capacity?.minimum||1),max=Number(config.capacity?.maximum||min);
+                if(max>min){const count=document.createElement('input');count.type='number';count.min=min;count.max=max;count.step=1;draft.participant_count??=min;field('Number of participants',count,'participant_count',true);}else draft.participant_count=min;
+                const modes=config.location?.modes||[];
+                if(modes.length){const location=document.createElement('select');location.append(new Option('Choose location',''));for(const mode of modes)location.append(new Option(({business:'Photographer’s location',customer:'Your chosen location',online:'Online'})[mode]||mode,mode));if(modes.length===1)draft.location??=modes[0];field('Session location',location,'location',true);}
+                for(const question of config.questions||[]){if(!question.id)continue;const wrap=document.createElement('label');wrap.style.cssText='display:grid;gap:4px';wrap.append(document.createTextNode(question.label||question.question||question.title||'Session question'));const input=document.createElement('input');input.type='text';input.required=!!question.required;input.value=draft.answers[question.id]||'';input.onchange=()=>{draft.answers[question.id]=input.value;item.requestId=crypto.randomUUID();saveBasketPreview();};wrap.append(input);requirements.append(wrap);}
+                row.append(requirements);
+            }
             const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{bookingBasket.delete(id);if(selectedService?.id===id){selectedService=null;selectedSlot=null;studioChoices.clear();studioChoiceService=null;renderCatalogue();renderBookingSummary();}saveBasketPreview();renderBasketPreview();};row.append(remove);panel.append(row);
         }
         const sum=document.createElement('p');sum.textContent='Basket total: '+studioMoney(total);panel.append(sum);
@@ -303,7 +316,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if(!Number.isFinite(duration)||duration<=0)return;
         const old=bookingBasket.get(service.id);
         const same=old&&old.extras.map(a=>a.id).sort().join(',')===extras.map(a=>a.id).sort().join(',');
-        bookingBasket.set(service.id,{requestId:same&&old?.requestId?old.requestId:crypto.randomUUID(),name:service.name,extras,duration,amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0),date:old?.date||'',time:same?old.time||'':''});
+        bookingBasket.set(service.id,{requestId:same&&old?.requestId?old.requestId:crypto.randomUUID(),name:service.name,requirements:old?.requirements||{answers:{}},extras,duration,amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0),date:old?.date||'',time:same?old.time||'':''});
         saveBasketPreview();renderBasketPreview();
     }
     function addBasketPreviewButton(card,service){
