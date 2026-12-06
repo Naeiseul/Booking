@@ -133,8 +133,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (backToServices) backToServices.addEventListener('click', () => showStep('sessions', true));
 
 
-    function advanceToSchedule() {
+    async function advanceToSchedule() {
         if (!selectedService) return;
+        if(bizSlug==='nixphotography'){
+            const service=selectedService;
+            selectedSlot=null;availabilityLoaded=false;monthSignature='';
+            try{await loadServiceOpenings(service,true);if(selectedService!==service)return;availabilityLoaded=true;}
+            catch(error){statusEl.textContent=error.message;return;}
+        }
         const selectedDayHasOpenSlots = (slotsByDate[activeDateString] || []).some(slot => (slot.status === undefined || slot.status === 'open') && slotIsFuture(slot));
         if (!selectedDayHasOpenSlots) {
             const firstOpenDate = Object.keys(slotsByDate).sort().find(date => slotsByDate[date].some(slot => (slot.status === undefined || slot.status === 'open') && slotIsFuture(slot)));
@@ -198,7 +204,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const studioChoices = new Set();
     let studioChoiceService = null;
     function studioAddons(service) {
-        return bizSlug==='nixphotography' && /studio/i.test(categories.find(c=>c.id===service?.category_id)?.label||'') ? (service?.booking_config?.addons||[]).filter(a=>a.price_basis==='per_booking') : [];
+        return bizSlug==='nixphotography' && (service?.booking_config?.pricing?.mode||'fixed')==='fixed' ? (service?.booking_config?.addons||[]).filter(a=>a.price_basis==='per_booking') : [];
     }
     function studioTotal(service) {
         return Number(service.booking_config?.pricing?.amount ?? service.price_amount)+studioAddons(service).filter(a=>studioChoices.has(a.id)&&studioChoiceService===service.id).reduce((n,a)=>n+Number(a.price_amount),0);
