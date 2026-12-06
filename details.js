@@ -87,6 +87,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             label.append(input,text);root.appendChild(label);
         });
 
+        if(bizSlug==='nixphotography'){
+            const heading=document.createElement('h3');heading.textContent='Request a little something extra';root.appendChild(heading);
+            const note=document.createElement('p');note.className='muted-text';note.textContent='Optional requests are subject to availability and a separate quote. They are not included in your booking total or deposit.';root.appendChild(note);
+            for(const name of ['Additional location','Printed photographs','Custom photo frames','Drone footage','Extended video edit','Raw footage','Same-day teaser']){
+                const label=document.createElement('label');label.className='booking-addon-option';
+                const input=document.createElement('input');input.type='checkbox';input.dataset.quoteExtra=name;
+                const text=document.createElement('span');text.textContent=name+' — Price on request';
+                label.append(input,text);root.appendChild(label);
+            }
+        }
         const location=serviceConfig.location||{modes:['business'],places:[]};
         const modes=location.modes||[];
         if(modes.length>1){
@@ -294,6 +304,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 button.textContent='Saving booking…';
                 const customer={};
                 fields.forEach(name=>{const value=form.elements.namedItem(name).value.trim();if(value)customer[name]=value;});
+                const quoteExtras=Array.from(document.querySelectorAll('[data-quote-extra]:checked')).map(input=>input.dataset.quoteExtra);
+                if(quoteExtras.length)customer.notes=[customer.notes,'Quotation requests (not included in total): '+quoteExtras.join(', ')].filter(Boolean).join('\n');
                 const locationMode=document.getElementById('booking-location-mode')?.value||serviceConfig.location?.modes?.[0]||'';
                 const place=document.getElementById('booking-location-place')?.value||'';
                 const address=document.getElementById('booking-customer-location')?.value.trim()||'';
