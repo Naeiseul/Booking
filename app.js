@@ -274,16 +274,25 @@ document.addEventListener("DOMContentLoaded", async () => {
             date.onchange=()=>{item.date=date.value;item.time='';saveBasketPreview();loadTimes();};
             time.onchange=()=>{item.time=time.value;const conflict=[...bookingBasket.entries()].find(([otherId,other])=>otherId!==id&&basketOverlap(item,other));if(conflict){item.time='';time.value='';message.textContent='This overlaps with '+conflict[1].name+'. Choose another time.';}else message.textContent='';saveBasketPreview();};
             row.append(date,time,message);loadTimes();
-            const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{bookingBasket.delete(id);saveBasketPreview();renderBasketPreview();};row.append(remove);panel.append(row);
+            const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{bookingBasket.delete(id);if(selectedService?.id===id){selectedService=null;selectedSlot=null;studioChoices.clear();studioChoiceService=null;renderCatalogue();renderBookingSummary();}saveBasketPreview();renderBasketPreview();};row.append(remove);panel.append(row);
         }
         const sum=document.createElement('p');sum.textContent='Basket total: '+studioMoney(total);panel.append(sum);
         const note=document.createElement('p');note.textContent='Preview only. Multiple-service checkout is not yet available.';panel.append(note);
     }
+    function syncBasketSelection(service){
+        if(!basketPreviewEnabled|| (service.booking_config?.pricing?.mode||(service.price_basis==='per_person'?'per_person':'fixed'))!=='fixed')return;
+        const extras=studioChoiceService===service.id?studioAddons(service).filter(a=>studioChoices.has(a.id)):[];
+        const duration=Number(service.booking_config?.duration_minutes||service.duration_minutes)+extras.reduce((n,a)=>n+({'Additional photography coverage (30 min)':30,'Extra time (30 min)':30,'Additional coverage (per hour)':60}[a.name]||0),0);
+        if(!Number.isFinite(duration)||duration<=0)return;
+        const old=bookingBasket.get(service.id);
+        const same=old&&old.extras.map(a=>a.id).sort().join(',')===extras.map(a=>a.id).sort().join(',');
+        bookingBasket.set(service.id,{name:service.name,extras,duration,amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0),date:old?.date||'',time:same?old.time||'':''});
+        saveBasketPreview();renderBasketPreview();
+    }
     function addBasketPreviewButton(card,service){
-        if(!basketPreviewEnabled || (service.booking_config?.pricing?.mode||'fixed')!=='fixed')return;
-        const button=document.createElement('button');button.type='button';button.className='luxury-select-btn';button.textContent='Add to basket (preview)';
-        button.onclick=()=>{const extras=studioChoiceService===service.id?studioAddons(service).filter(a=>studioChoices.has(a.id)):[];bookingBasket.set(service.id,{name:service.name,extras,duration:Number(service.booking_config?.duration_minutes||service.duration_minutes)+extras.reduce((n,a)=>n+({'Additional photography coverage (30 min)':30,'Extra time (30 min)':30,'Additional coverage (per hour)':60}[a.name]||0),0),amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0)});saveBasketPreview();renderBasketPreview();};
-        card.append(button);
+        if(!basketPreviewEnabled)return;
+        const button=document.createElement('button');button.type='button';button.className='luxury-select-btn';button.textContent='Save to basket';
+        button.onclick=()=>syncBasketSelection(service);card.append(button);
     }
     function renderStudioExtras(card,service){
         const addons=studioAddons(service);if(!addons.length)return;
@@ -307,7 +316,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const b=document.createElement('button');b.type='button';b.style.cssText='display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;margin:6px 0;border:1px solid #cdbda9;border-radius:4px;color:#392d25;text-align:left;font:inherit;font-size:13px;cursor:pointer';
             const mark=document.createElement('span');mark.style.cssText='border:1px solid #80634b;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;line-height:1;flex:none';
             const label=document.createElement('span');label.textContent=a.name;label.style.flex='1';const price=document.createElement('span');price.textContent='+'+studioMoney(a.price_amount);b.append(mark,label,price);
-            b.onclick=()=>{if(studioChoices.has(a.id))studioChoices.delete(a.id);else{const k=kind(a);for(const other of addons){if((k==='combo'&&['hair','makeup'].includes(kind(other)))||(['hair','makeup'].includes(k)&&kind(other)==='combo'))studioChoices.delete(other.id);}studioChoices.add(a.id);}refresh();};
+            b.onclick=()=>{if(studioChoices.has(a.id))studioChoices.delete(a.id);else{const k=kind(a);for(const other of addons){if((k==='combo'&&['hair','makeup'].includes(kind(other)))||(['hair','makeup'].includes(k)&&kind(other)==='combo'))studioChoices.delete(other.id);}studioChoices.add(a.id);}syncBasketSelection(service);refresh();};
             buttons.push([a,b,mark]);panel.append(b);
         }
         const next=document.createElement('button');next.type='button';next.className='luxury-select-btn';next.textContent='Choose your date';next.style.cssText='margin-top:12px;width:100%;background:#604534;color:#fffaf2';next.onclick=advanceToSchedule;
@@ -516,6 +525,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                         selectedSlot = null;
                         studioChoices.clear();studioChoiceService=service.id;
                         selectedService = service;
+                        if(basketPreviewEnabled){
+                            for(const extra of bookingBasket.get(service.id)?.extras||[])studioChoices.add(extra.id);
+                            syncBasketSelection(service);
+                        }
                         requestedServiceId = '';
                         availabilityLoaded = false;
                         updateBookButton();
