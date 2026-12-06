@@ -216,10 +216,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Preview only: basket checkout remains disabled until multi-service scheduling is implemented.
     const basketPreviewEnabled = bizSlug==='nixphotography' && new URLSearchParams(location.search).get('basketPreview')==='1';
     const bookingBasket = new Map();
+    function basketOverlap(a,b){
+        if(!a.date||!a.time||!b.date||!b.time)return false;
+        const start=x=>Date.parse(x.date+'T'+x.time.slice(0,5)+':00Z');
+        const x=start(a),y=start(b);
+        return x<y+b.duration*60000&&y<x+a.duration*60000;
+    }
     function renderBasketPreview(){
         if(!basketPreviewEnabled)return;
         let panel=document.getElementById('booking-basket-preview');
-        if(!panel){panel=document.createElement('section');panel.id='booking-basket-preview';panel.style.cssText='padding:18px;margin:12px 0;background:#f7f3e9;color:#392d25;border:1px solid #cdbda9';document.getElementById('booking-summary').after(panel);}
+        if(!panel){panel=document.createElement('section');panel.id='booking-basket-preview';panel.style.cssText='padding:18px;margin:12px 0;background:#f7f3e9;color:#392d25;border:1px solid #cdbda9';(document.getElementById('booking-summary')||document.querySelector('main')||document.body).append(panel);}
         panel.replaceChildren();
         const heading=document.createElement('h3');heading.textContent='Your booking basket · Preview';panel.append(heading);
         let total=0;
@@ -246,7 +252,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }catch(error){if(date.value===chosen)message.textContent='Could not load times. Choose the date again to retry.';}
             }
             date.onchange=()=>{item.date=date.value;item.time='';loadTimes();};
-            time.onchange=()=>{item.time=time.value;};
+            time.onchange=()=>{item.time=time.value;const conflict=[...bookingBasket.entries()].find(([otherId,other])=>otherId!==id&&basketOverlap(item,other));if(conflict){item.time='';time.value='';message.textContent='This overlaps with '+conflict[1].name+'. Choose another time.';}else message.textContent='';};
             row.append(date,time,message);loadTimes();
             const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{bookingBasket.delete(id);renderBasketPreview();};row.append(remove);panel.append(row);
         }
@@ -256,7 +262,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function addBasketPreviewButton(card,service){
         if(!basketPreviewEnabled || (service.booking_config?.pricing?.mode||'fixed')!=='fixed')return;
         const button=document.createElement('button');button.type='button';button.className='luxury-select-btn';button.textContent='Add to basket (preview)';
-        button.onclick=()=>{const extras=studioChoiceService===service.id?studioAddons(service).filter(a=>studioChoices.has(a.id)):[];bookingBasket.set(service.id,{name:service.name,extras,amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0)});renderBasketPreview();};
+        button.onclick=()=>{const extras=studioChoiceService===service.id?studioAddons(service).filter(a=>studioChoices.has(a.id)):[];bookingBasket.set(service.id,{name:service.name,extras,duration:Number(service.booking_config?.duration_minutes||service.duration_minutes)+extras.reduce((n,a)=>n+({'Additional photography coverage (30 min)':30,'Extra time (30 min)':30,'Additional coverage (per hour)':60}[a.name]||0),0),amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0)});renderBasketPreview();};
         card.append(button);
     }
     function renderStudioExtras(card,service){
@@ -511,7 +517,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
                 body.appendChild(choose);
                 card.appendChild(body);
-                if(selectedService?.id===service.id)addBasketPreviewButton(card,service);
+                if(isSelected)addBasketPreviewButton(card,service);
                 if(isSelected)renderStudioExtras(card,service);
                 serviceList.appendChild(card);
               }
