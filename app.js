@@ -219,12 +219,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const basketStorageKey='logtraq:basket-preview:v1:'+bizSlug;
     function saveBasketPreview(){
         if(!basketPreviewEnabled)return;
-        try{sessionStorage.setItem(basketStorageKey,JSON.stringify([...bookingBasket]));}catch(error){console.warn('Basket storage unavailable');}
+        try{localStorage.setItem(basketStorageKey,JSON.stringify([...bookingBasket]));}catch(error){console.warn('Basket storage unavailable');}
     }
     function restoreBasketPreview(){
         if(!basketPreviewEnabled)return;
         try{
-            const entries=JSON.parse(sessionStorage.getItem(basketStorageKey)||'[]');
+            const entries=JSON.parse(localStorage.getItem(basketStorageKey)||sessionStorage.getItem(basketStorageKey)||'[]');
             if(!Array.isArray(entries))return;
             for(const entry of entries.slice(0,70)){
                 if(!Array.isArray(entry)||entry.length!==2)continue;
@@ -233,7 +233,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 bookingBasket.set(id,item);
             }
         }catch(error){console.warn('Basket could not be restored');}
-        if(bookingBasket.size)renderBasketPreview();
+        if(bookingBasket.size){saveBasketPreview();renderBasketPreview();}
     }
     if(basketPreviewEnabled)window.addEventListener('load',restoreBasketPreview,{once:true});
     function basketOverlap(a,b){
