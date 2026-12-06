@@ -306,6 +306,32 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const control=document.createElement(type==='textarea'?'textarea':'input');if(type!=='textarea')control.type=type;control.autocomplete=autocomplete;control.name=key;control.required=key!=='notes';control.maxLength=key==='email'?254:key==='phone'?30:key==='notes'?2000:100;control.value=basketCustomerDraft[key];control.style.cssText='width:100%;box-sizing:border-box;padding:10px;border:1px solid #bca993;border-radius:4px;background:#fff;color:#392d25;font:inherit';control.addEventListener('input',()=>{basketCustomerDraft[key]=control.value;});field.append(control);contact.append(field);
             }
             const check=document.createElement('button');check.type='submit';check.textContent='Check contact details';check.className='luxury-select-btn';const feedback=document.createElement('p');feedback.setAttribute('aria-live','polite');contact.append(check,feedback);contact.onsubmit=e=>{e.preventDefault();feedback.textContent=Object.entries(basketCustomerDraft).some(([k,v])=>k!=='notes'&&!v.trim())?'Complete all required contact details.':'Contact details ready. Booking submission is not enabled yet.';};panel.append(contact);
+            const finalReview=document.createElement('button');finalReview.type='button';finalReview.className='luxury-select-btn';finalReview.textContent='Review complete booking';
+            const summary=document.createElement('section');summary.setAttribute('aria-live','polite');
+            finalReview.onclick=async()=>{
+                summary.replaceChildren();
+                if(!contact.reportValidity())return;
+                if([...panel.querySelectorAll('fieldset input,fieldset select')].some(el=>!el.reportValidity()))return;
+                const entries=[...bookingBasket];if(entries.some(([,x])=>!slotIsFuture(x))){summary.textContent='Choose a future time for every session.';return;}
+                const snapshot=JSON.stringify(entries);const customer=JSON.stringify(basketCustomerDraft);
+                finalReview.disabled=true;summary.textContent='Checking your complete booking…';
+                try{
+                    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/review_nix_basket',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_slug:bizSlug,p_items:entries.map(([id,x])=>({service_id:id,date:x.date,time:x.time,addons:x.extras.map(a=>a.id)}))})});
+                    const data=await response.json();if(!response.ok)throw Error(data.message||'Review unavailable');
+                    if(snapshot!==JSON.stringify([...bookingBasket])||customer!==JSON.stringify(basketCustomerDraft)){summary.textContent='Your details changed. Review again.';return;}
+                    if(!Array.isArray(data.items)||data.items.length!==entries.length||![data.total,data.deposit,data.balance].every(Number.isFinite))throw Error('Invalid review response');
+                    summary.replaceChildren();summary.style.cssText='display:grid;gap:10px;padding:16px;margin-top:12px;border:1px solid #cbbba8;background:#fffaf2;color:#392d25';
+                    function line(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);}
+                    line(summary,'h3','Your booking summary');
+                    line(summary,'p',basketCustomerDraft.first_name+' '+basketCustomerDraft.last_name+' · '+basketCustomerDraft.email+' · '+basketCustomerDraft.phone);
+                    if(basketCustomerDraft.notes)line(summary,'p','Notes: '+basketCustomerDraft.notes);
+                    data.items.forEach((verified,index)=>{const [id,x]=entries[index];if(verified.service_id!==id)throw Error('Unexpected service in review');const section=document.createElement('div');section.style.cssText='border-top:1px solid #d7c9b8;padding-top:10px';line(section,'strong',x.name+' — '+studioMoney(verified.total));line(section,'p',x.date+' · '+x.time.slice(0,5)+' · '+verified.duration_minutes+' min');if(x.extras.length)line(section,'p','Extras: '+x.extras.map(a=>a.name).join(', '));if(x.requirements?.participant_count)line(section,'p','Participants: '+x.requirements.participant_count);if(x.requirements?.location)line(section,'p','Location: '+x.requirements.location);summary.append(section);});
+                    line(summary,'strong','Total: '+studioMoney(data.total));line(summary,'p','Booking fee: '+studioMoney(data.deposit));line(summary,'p','Remaining balance: '+studioMoney(data.balance));line(summary,'p','Preview only. No appointments are reserved and no payment is collected.');
+                }catch(error){summary.textContent='Unable to review: '+error.message+'. Your basket is saved.';}finally{finalReview.disabled=false;}
+            };
+            panel.append(finalReview,summary);
+            panel.addEventListener('input',()=>{summary.replaceChildren();},{once:true});
+
         }
         const note=document.createElement('p');note.textContent='Preview only. Multiple-service checkout is not yet available.';panel.append(note);
     }
