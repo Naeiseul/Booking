@@ -228,6 +228,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #d7c9b8';
             const title=document.createElement('strong');title.textContent=item.name+' — '+studioMoney(item.amount);row.append(title);
             if(item.extras.length){const extra=document.createElement('p');extra.textContent=item.extras.map(a=>a.name).join(', ');row.append(extra);}
+            const date=document.createElement('input');date.type='date';date.min=localDateString(new Date());date.value=item.date||'';date.setAttribute('aria-label','Date for '+item.name);
+            const time=document.createElement('select');time.setAttribute('aria-label','Time for '+item.name);
+            const message=document.createElement('p');message.setAttribute('aria-live','polite');
+            async function loadTimes(){
+                const chosen=date.value;time.replaceChildren(new Option('Choose a time',''));time.disabled=true;
+                if(!chosen)return;
+                message.textContent='Loading available times…';
+                try{
+                    const extras=item.extras.map(a=>a.id);
+                    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+(extras.length?'get_service_availability_with_addons':'get_service_availability'),{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_slug:bizSlug,p_service_id:id,p_from:chosen,p_to:chosen,...(extras.length?{p_selected_addons:extras}:{})})});
+                    if(!response.ok)throw Error('Unable to load times');
+                    const slots=await response.json();if(date.value!==chosen)return;
+                    for(const slot of slots.filter(slot=>slotIsFuture(slot)&&(slot.status===undefined||slot.status==='open'))){const value=slot.time||slot.start_time;if(value)time.append(new Option(String(value).slice(0,5),value));}
+                    time.value=item.time||'';if(!time.value)item.time='';
+                    time.disabled=time.options.length<=1;message.textContent=time.disabled?'No available times on this date.':'';
+                }catch(error){if(date.value===chosen)message.textContent='Could not load times. Choose the date again to retry.';}
+            }
+            date.onchange=()=>{item.date=date.value;item.time='';loadTimes();};
+            time.onchange=()=>{item.time=time.value;};
+            row.append(date,time,message);loadTimes();
             const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{bookingBasket.delete(id);renderBasketPreview();};row.append(remove);panel.append(row);
         }
         const sum=document.createElement('p');sum.textContent='Basket total: '+studioMoney(total);panel.append(sum);
