@@ -213,6 +213,32 @@ document.addEventListener("DOMContentLoaded", async () => {
         return Number(service.booking_config?.pricing?.amount ?? service.price_amount)+studioAddons(service).filter(a=>studioChoices.has(a.id)&&studioChoiceService===service.id).reduce((n,a)=>n+Number(a.price_amount),0);
     }
     function studioMoney(cents){return new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(cents/100);}
+    // Preview only: basket checkout remains disabled until multi-service scheduling is implemented.
+    const basketPreviewEnabled = bizSlug==='nixphotography' && new URLSearchParams(location.search).get('basketPreview')==='1';
+    const bookingBasket = new Map();
+    function renderBasketPreview(){
+        if(!basketPreviewEnabled)return;
+        let panel=document.getElementById('booking-basket-preview');
+        if(!panel){panel=document.createElement('section');panel.id='booking-basket-preview';panel.style.cssText='padding:18px;margin:12px 0;background:#f7f3e9;color:#392d25;border:1px solid #cdbda9';document.getElementById('booking-summary').after(panel);}
+        panel.replaceChildren();
+        const heading=document.createElement('h3');heading.textContent='Your booking basket · Preview';panel.append(heading);
+        let total=0;
+        for(const [id,item] of bookingBasket){
+            total+=item.amount;
+            const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #d7c9b8';
+            const title=document.createElement('strong');title.textContent=item.name+' — '+studioMoney(item.amount);row.append(title);
+            if(item.extras.length){const extra=document.createElement('p');extra.textContent=item.extras.map(a=>a.name).join(', ');row.append(extra);}
+            const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{bookingBasket.delete(id);renderBasketPreview();};row.append(remove);panel.append(row);
+        }
+        const sum=document.createElement('p');sum.textContent='Basket total: '+studioMoney(total);panel.append(sum);
+        const note=document.createElement('p');note.textContent='Preview only. Multiple-service checkout is not yet available.';panel.append(note);
+    }
+    function addBasketPreviewButton(card,service){
+        if(!basketPreviewEnabled || (service.booking_config?.pricing?.mode||'fixed')!=='fixed')return;
+        const button=document.createElement('button');button.type='button';button.className='luxury-select-btn';button.textContent='Add to basket (preview)';
+        button.onclick=()=>{const extras=studioChoiceService===service.id?studioAddons(service).filter(a=>studioChoices.has(a.id)):[];bookingBasket.set(service.id,{name:service.name,extras,amount:Number(service.booking_config?.pricing?.amount??service.price_amount)+extras.reduce((n,a)=>n+Number(a.price_amount),0)});renderBasketPreview();};
+        card.append(button);
+    }
     function renderStudioExtras(card,service){
         const addons=studioAddons(service);if(!addons.length)return;
         if(studioChoiceService!==service.id){studioChoices.clear();studioChoiceService=service.id;}
@@ -465,6 +491,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
                 body.appendChild(choose);
                 card.appendChild(body);
+                if(selectedService?.id===service.id)addBasketPreviewButton(card,service);
                 if(isSelected)renderStudioExtras(card,service);
                 serviceList.appendChild(card);
               }
