@@ -179,6 +179,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         errorEl.hidden = false;
     }
 
+    function showPaymentHandoff(paymentUrl) {
+        const complete = document.getElementById('booking-complete');
+        complete.replaceChildren();
+        const heading = document.createElement('h2');
+        heading.textContent = 'Your booking is saved';
+        const message = document.createElement('p');
+        message.textContent = 'Continue below to open the secure payment page. If it is slow to open, you can tap the button again without repeating your booking.';
+        const link = document.createElement('a');
+        link.className = 'booking-button';
+        link.href = paymentUrl;
+        link.rel = 'noreferrer';
+        link.textContent = 'Continue to secure payment';
+        link.style.display = 'block';
+        link.style.boxSizing = 'border-box';
+        link.style.textAlign = 'center';
+        link.style.textDecoration = 'none';
+        complete.append(heading, message, link);
+        form.hidden = true;
+        complete.hidden = false;
+        link.focus();
+    }
+
     const dateObj = new Date(date + 'T12:00:00');
     if (!bizSlug || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
         Number.isNaN(dateObj.getTime()) ||
@@ -339,7 +361,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 payment.searchParams.set('amount','1');
                 payment.searchParams.set('reference',result.payment_reference);
                 payment.searchParams.set('service',selectedService.name);
-                window.location.href=payment.href;
+                showPaymentHandoff(payment.href);
                 return;
             }
             const draft = { business: bizSlug, date, time, service_id: serviceId || null };
@@ -353,7 +375,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Existing live R1 Paystack demo gate; service catalogue prices are illustrative.
             const payment = new URL('https://paystack.shop/pay/o495iejvn3');
             ['first_name', 'last_name', 'email'].forEach(name => payment.searchParams.set(name, draft[name]));
-            window.location.href = payment.href;
+            showPaymentHandoff(payment.href);
         } catch (_) {
             showError('We could not check availability. Please try again.');
         } finally {
